@@ -5,6 +5,7 @@
 Dữ liệu khóa học được lấy trực tiếp từ MIT Learn API, không dùng danh sách khóa học mock trong giao diện.
 
 ## Tính năng chính
+![alt text](image.png)
 
 - Giao diện chat chạy trên trình duyệt.
 - Bốn chế độ AI có thể chuyển đổi trực tiếp trên giao diện.
@@ -13,7 +14,7 @@ Dữ liệu khóa học được lấy trực tiếp từ MIT Learn API, không 
 - Hiển thị trace để quan sát quá trình Agent gọi tool.
 - Hỗ trợ nhiều LLM provider: OpenAI, Gemini, Anthropic, OpenRouter và Mock.
 - Có guardrail giới hạn số vòng lặp và kiểm tra tool trước khi thực thi.
-
+![alt text](image-1.png)
 ## Bốn chế độ AI
 
 | Cấp độ | Chế độ | Cách hoạt động | Gọi tool |
