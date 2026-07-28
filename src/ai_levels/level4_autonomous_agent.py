@@ -3,6 +3,9 @@
 Tự chia nhỏ mục tiêu phức tạp thành nhiều bước, duy trì bộ nhớ (Memory) và tự đánh giá tiến độ.
 """
 
+from typing import Any
+
+
 class AutonomousGoalAgent:
     def __init__(self, goal: str, max_steps: int = 4):
         self.goal = goal
@@ -35,6 +38,27 @@ class AutonomousGoalAgent:
             print(f"📋 [Planning]: {plan}")
             print(f"🛠️ [Execution]: {action} ➔ {result}")
             print(f"💾 [Memory Saved]: Logged step {step} to memory.")
+
+def run_autonomous_advisor(message: str, query: str = "", provider: Any = None) -> dict[str, Any]:
+    """Adapter cho web UI: tra ve ket qua theo schema cua cac mode khac."""
+    goal = query or message
+    agent = AutonomousGoalAgent(goal)
+    agent.execute()
+    trace = [
+        {
+            "step": item["step"],
+            "model_response": item["plan"],
+            "observation": {"ok": True, "result": item["result"]},
+        }
+        for item in agent.memory
+    ]
+    answer = (
+        f"Da lap ke hoach tu chu cho muc tieu: {goal}. "
+        f"Hoan thanh {len(agent.memory)} buoc planning/action va luu memory."
+    )
+    trace.append({"step": len(trace) + 1, "final_answer": answer})
+    return {"status": "completed", "answer": answer, "trace": trace}
+
 
 if __name__ == "__main__":
     agent = AutonomousGoalAgent("Lên kế hoạch du lịch Hà Nội 3 ngày 2 đêm")
