@@ -4,10 +4,14 @@ Hỗ trợ chuyển đổi linh hoạt giữa các nhà cung cấp AI chỉ bằ
 """
 
 import os
+import re
 import sys
-import json
-import requests
-from dotenv import load_dotenv
+try:
+    from dotenv import load_dotenv
+except ImportError:
+    def load_dotenv() -> bool:
+        """Cho phép chạy MockProvider khi chưa cài python-dotenv."""
+        return False
 
 # Đảm bảo in ra Tiếng Việt và Emojis không bị lỗi trên Windows Console
 if sys.stdout.encoding != 'utf-8':
@@ -121,6 +125,7 @@ class OpenRouterProvider(BaseLLMProvider):
                 "model": self.model_name,
                 "messages": messages
             }
+            import requests
             res = requests.post("https://openrouter.ai/api/v1/chat/completions", headers=headers, json=payload, timeout=30)
             if res.status_code == 200:
                 data = res.json()
@@ -135,9 +140,29 @@ class MockProvider(BaseLLMProvider):
     """Offline Mock Provider (Cho bài test không cần kết nối API)"""
     def generate(self, prompt: str, system_prompt: str = "") -> str:
         text = prompt.lower()
-        if "thời tiết" in text and "hà nội" in text:
-            return "Thought: Cần tra cứu thời tiết Hà Nội.\nAction: get_weather['Hà Nội']"
-        return "🤖 [Mock Provider]: Phản hồi giả lập offline cho bài test."
+        is_baseline = "không được gọi tool" in system_prompt.lower()
+
+        if is_baseline:
+            if "3 tiêu chí" in text:
+                return "Bạn nên cân nhắc mục tiêu học tập, điều kiện tiên quyết và khối lượng tín chỉ phù hợp với thời gian của mình."
+            return "Trợ lý có thể giúp tìm hiểu môn học, kiểm tra điều kiện tiên quyết và gợi ý lộ trình; dữ liệu đăng ký cần được xác nhận trên hệ thống chính thức."
+
+        student_match = re.search(r"demo_00[12]|student_404", text)
+        student_id = student_match.group(0) if student_match else "demo_001"
+
+        # Observation được đặt sau câu hỏi, nên luôn ưu tiên phản hồi sau khi đã có dữ liệu.
+        if "observation:" in text:
+            if '"ok": false' in text:
+                return "Thought: Dữ liệu không hợp lệ nên không thể tư vấn an toàn.\nFinal Answer: Mình không tìm thấy hồ sơ hoặc dữ liệu cần thiết. Bạn hãy kiểm tra lại mã sinh viên và liên hệ cố vấn học tập nếu cần hỗ trợ."
+            if "recommend_courses" in text:
+                return "Thought: Đã có danh sách khóa MIT OCW phù hợp.\nFinal Answer: Mình đã gợi ý các khóa học tự do phù hợp. Hãy mở URL của từng khóa để xem đề cương và tài liệu trước khi bắt đầu."
+            return f"Thought: Đã biết hồ sơ và sở thích học tập.\nAction: {{\"tool\": \"recommend_courses\", \"arguments\": {{\"student_id\": \"{student_id}\", \"goal\": \"Data Science\"}}}}"
+
+        if "student_404" in text:
+            return "Thought: Cần kiểm tra hồ sơ trước.\nAction: {\"tool\": \"get_student_profile\", \"arguments\": {\"student_id\": \"student_404\"}}"
+        if student_match:
+            return f"Thought: Cần lấy hồ sơ để hiểu sở thích học tập.\nAction: {{\"tool\": \"get_student_profile\", \"arguments\": {{\"student_id\": \"{student_id}\"}}}}"
+        return "Thought: Cần tìm khóa học phù hợp trước.\nAction: {\"tool\": \"search_courses\", \"arguments\": {\"keyword\": \"Data Science\"}}"
 
 
 def get_llm_provider(provider_name: str = None) -> BaseLLMProvider:
