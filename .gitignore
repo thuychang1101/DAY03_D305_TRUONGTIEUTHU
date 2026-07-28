@@ -46,3 +46,6 @@ Thumbs.db
 
 # Local history/backup files
 .history/
+
+# Local student conversation history
+data/student_chat_history.json
