@@ -2,6 +2,7 @@
 
 import json
 import os
+import socket
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -9,7 +10,8 @@ from typing import Any
 from urllib.parse import urlparse
 
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parents[2]
+SRC_DIR = BASE_DIR / "src"
 
 
 def _load_local_env() -> None:
@@ -26,7 +28,7 @@ def _load_local_env() -> None:
 
 
 _load_local_env()
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(SRC_DIR))
 
 from ai_levels.level1_rule_based import rule_based_bot
 from ai_levels.level4_autonomous_agent import run_autonomous_advisor
@@ -67,13 +69,11 @@ PAGE = r"""<!doctype html>
     .ai-mode.active { color:#fff; border-color:var(--blue); background:var(--blue);
       box-shadow:0 7px 18px #1769aa2f; }
     .mode-help { min-height:23px; margin:8px 0 14px; color:var(--muted); font-size:14px; }
-    .toolbar { display:flex; justify-content:space-between; gap:14px; align-items:end; flex-wrap:wrap; }
-    label { display:block; font-size:14px; font-weight:700; margin-bottom:6px; }
-    select,input { height:46px; border:1px solid #bcccdc; border-radius:11px;
+    .toolbar { display:flex; justify-content:flex-end; gap:14px; align-items:center; flex-wrap:wrap; }
+    label { display:block; font-size:14px; font-weight:700; }
+    input { height:46px; border:1px solid #bcccdc; border-radius:11px;
       padding:0 13px; background:#fff; color:var(--ink); font:inherit; outline:none; }
-    select:focus,input:focus { border-color:var(--blue); box-shadow:0 0 0 3px #1769aa20; }
-    .profile { width:min(330px,100%); }
-    .profile select { width:100%; }
+    input:focus { border-color:var(--blue); box-shadow:0 0 0 3px #1769aa20; }
     .check { display:flex; gap:8px; align-items:center; color:var(--muted); font-size:14px; }
     .check input { width:auto; height:auto; }
     .chat { height:min(50vh,520px); min-height:320px; overflow-y:auto; padding:18px 4px;
@@ -83,6 +83,10 @@ PAGE = r"""<!doctype html>
     .bubble { max-width:min(78%,760px); padding:12px 15px; border-radius:17px; white-space:pre-wrap; }
     .assistant .bubble { background:#edf4ff; border-bottom-left-radius:5px; }
     .user .bubble { color:#fff; background:var(--blue); border-bottom-right-radius:5px; }
+    .bubble strong { font-weight:800; }
+    .bubble a { color:#0b5cab; font-weight:700; text-decoration:none;
+      border-bottom:1px solid #0b5cab55; overflow-wrap:anywhere; }
+    .bubble a:hover { border-bottom-color:#0b5cab; }
     .message.error .bubble { background:#fff0f0; border:1px solid #ffd0d0; color:#8a1f1f; }
     .typing { color:var(--muted); font-style:italic; }
     .suggestions { display:flex; gap:8px; overflow-x:auto; padding:3px 0 12px; }
@@ -135,14 +139,6 @@ PAGE = r"""<!doctype html>
     <p id="mode-help" class="mode-help">ReAct Agent suy luận và chủ động gọi MIT Learn tools.</p>
 
     <div class="toolbar">
-      <div class="profile">
-        <label for="student">Hồ sơ dùng khi tư vấn</label>
-        <select id="student">
-          <option value="">Không dùng hồ sơ</option>
-          <option value="demo_001" selected>demo_001 · Năm 1 · AI & dữ liệu</option>
-          <option value="demo_002">demo_002 · Năm 2 · Machine Learning</option>
-        </select>
-      </div>
       <label class="check"><input id="compare" type="checkbox"> So sánh với Chatbot baseline</label>
     </div>
 
@@ -176,6 +172,16 @@ const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, c => ({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
 }[c]));
 const clean = value => String(value ?? "").replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
+const formatMessage = value => {
+  let text = escapeHtml(value);
+  text = text.replace(
+    /\[([^\]]+)\]\s*\((https?:\/\/[^)\s]+)\)/g,
+    '<a href="$2" target="_blank" rel="noopener noreferrer">$1 ↗</a>'
+  );
+  text = text.replace(/\*\*([\s\S]+?)\*\*/g, "<strong>$1</strong>");
+  text = text.replace(/(^|\n)#{1,6}\s+([^\n]+)/g, "$1<strong>$2</strong>");
+  return text.replace(/\n/g, "<br>");
+};
 
 document.querySelectorAll(".ai-mode").forEach(button => button.addEventListener("click", () => {
   document.querySelectorAll(".ai-mode").forEach(item => item.classList.remove("active"));
@@ -189,7 +195,7 @@ function addMessage(role, text, extraClass="") {
   node.className = `message ${role} ${extraClass}`;
   const bubble = document.createElement("div");
   bubble.className = "bubble";
-  bubble.textContent = text;
+  bubble.innerHTML = role === "assistant" ? formatMessage(text) : escapeHtml(text);
   node.appendChild(bubble);
   $("chat").appendChild(node);
   $("chat").scrollTop = $("chat").scrollHeight;
@@ -215,7 +221,6 @@ async function sendMessage() {
       body:JSON.stringify({
         message,
         ai_mode:aiMode,
-        student_id:$("student").value,
         compare:$("compare").checked,
         history:history.slice(-6)
       })
@@ -297,7 +302,6 @@ def _latest_courses(trace: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def _conversation_query(
     message: str,
-    student_id: str,
     raw_history: Any,
 ) -> str:
     lines = []
@@ -309,9 +313,7 @@ def _conversation_query(
             text = str(item.get("text", ""))[:800]
             if text:
                 lines.append(f"{role}: {text}")
-    profile = f"Hồ sơ đang chọn: {student_id}.\n" if student_id else ""
     return (
-        f"{profile}"
         f"Lịch sử hội thoại gần đây:\n{chr(10).join(lines) or '(chưa có)'}\n"
         f"Tin nhắn mới nhất: {message}"
     )
@@ -321,7 +323,6 @@ def _run_mode(
     ai_mode: str,
     message: str,
     query: str,
-    student_id: str,
 ) -> dict[str, Any]:
     if ai_mode == "level1":
         answer = rule_based_bot(message)
@@ -338,7 +339,7 @@ def _run_mode(
             "trace": [{"step": 1, "final_answer": answer}],
         }
     if ai_mode == "level4":
-        return run_autonomous_advisor(message, student_id, PROVIDER)
+        return run_autonomous_advisor(message, "", PROVIDER)
     return run_react_agent(query, PROVIDER)
 
 
@@ -376,12 +377,11 @@ class UIHandler(BaseHTTPRequestHandler):
             if not message:
                 self._send_json({"error": "Hãy nhập tin nhắn."}, 400)
                 return
-            student_id = str(payload.get("student_id", "")).strip()
             ai_mode = str(payload.get("ai_mode", "level3"))
             if ai_mode not in MODE_LABELS:
                 ai_mode = "level3"
-            query = _conversation_query(message, student_id, payload.get("history", []))
-            result = _run_mode(ai_mode, message, query, student_id)
+            query = _conversation_query(message, payload.get("history", []))
+            result = _run_mode(ai_mode, message, query)
             baseline = (
                 run_baseline_chatbot(query, PROVIDER)
                 if payload.get("compare") and ai_mode != "level2"
@@ -404,8 +404,19 @@ class UIHandler(BaseHTTPRequestHandler):
         print(f"[UI] {self.address_string()} - {format % args}")
 
 
+class AdvisorHTTPServer(ThreadingHTTPServer):
+    """Ngăn nhiều phiên bản UI cùng giữ cổng trên Windows."""
+
+    allow_reuse_address = False
+
+    def server_bind(self) -> None:
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
 if __name__ == "__main__":
-    server = ThreadingHTTPServer((HOST, PORT), UIHandler)
+    server = AdvisorHTTPServer((HOST, PORT), UIHandler)
     print(f"MIT OCW Course Advisor đang chạy tại http://{HOST}:{PORT}")
     print(f"Provider: {PROVIDER.__class__.__name__}")
     try:
