@@ -1,0 +1,20 @@
+[
+  {
+    "student_id": "demo_001",
+    "name": "Nguyễn An",
+    "major": "Computer Science",
+    "year": 1,
+    "completed_courses": ["CS101"],
+    "max_credits": 9,
+    "interests": ["AI", "lập trình", "dữ liệu"]
+  },
+  {
+    "student_id": "demo_002",
+    "name": "Trần Bình",
+    "major": "Computer Science",
+    "year": 2,
+    "completed_courses": ["CS101", "CS102", "CS201"],
+    "max_credits": 12,
+    "interests": ["AI", "machine learning"]
+  }
+]

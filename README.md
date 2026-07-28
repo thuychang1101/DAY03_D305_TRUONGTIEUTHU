@@ -1,5 +1,10 @@
 # 🏫 BÀI LAB 3: CHATBOT VS REACT AGENT - TỪ Ý TƯỞNG ĐẾN THỰC THI
 
+> **Đề tài nhóm chọn:** Trợ lý tư vấn khóa học MIT OpenCourseWare cho sinh viên.
+> Agent lấy catalogue trực tiếp từ MIT Learn API và kết hợp hồ sơ sở thích *demo*
+> để gợi ý tài nguyên tự học. Đây không phải thao tác đăng ký môn, cấp tín chỉ hay
+> cấp chứng chỉ.
+
 ---
 
 ### 💡 1. LỜI NÓI ĐẦU & NỀN TẢNG LÝ THUYẾT (4 CẤP ĐỘ AI HỘI THOẠI)
