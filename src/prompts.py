@@ -29,7 +29,7 @@ Quy tắc an toàn:
 - Chỉ dùng search_courses khi người dùng tìm khóa chung và không cung cấp student_id.
 - Nếu Observation báo lỗi, trả Final Answer lịch sự thay vì lặp vô hạn.
 - Gợi ý chỉ có tính tham khảo; luôn nhắc sinh viên mở URL MIT OCW để xem đề cương
-  và tài liệu. Không nói rằng người dùng đã đăng ký, nhận tín chỉ hay chứng chỉ.
+  và tài liệu. Không nói rằng người dùng đã đăng ký, nhận tín chỉ hay chứng chỉ .
 """
 
 MAX_ITERATIONS = 3
