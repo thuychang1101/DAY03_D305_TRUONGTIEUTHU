@@ -1,0 +1,92 @@
+[
+  {
+    "code": "HASS1010",
+    "name": "Triết học Mác-Lênin",
+    "credits": 3,
+    "category": "VinCore",
+    "type": "required",
+    "prerequisites": [],
+    "tags": ["nền tảng", "xã hội"],
+    "source": "VinUni VinCore public curriculum"
+  },
+  {
+    "code": "HASS1020",
+    "name": "Kinh tế Chính trị Mác-Lênin",
+    "credits": 2,
+    "category": "VinCore",
+    "type": "required",
+    "prerequisites": [],
+    "tags": ["nền tảng", "kinh tế"],
+    "source": "VinUni VinCore public curriculum"
+  },
+  {
+    "code": "CS101",
+    "name": "Lập trình căn bản",
+    "credits": 3,
+    "category": "Computer Science",
+    "type": "required",
+    "prerequisites": [],
+    "tags": ["lập trình", "python", "nền tảng"],
+    "source": "Demo curriculum for Lab 3"
+  },
+  {
+    "code": "CS102",
+    "name": "Toán rời rạc",
+    "credits": 3,
+    "category": "Computer Science",
+    "type": "required",
+    "prerequisites": [],
+    "tags": ["toán", "logic", "AI"],
+    "source": "Demo curriculum for Lab 3"
+  },
+  {
+    "code": "CS201",
+    "name": "Cấu trúc dữ liệu và giải thuật",
+    "credits": 3,
+    "category": "Computer Science",
+    "type": "required",
+    "prerequisites": ["CS101"],
+    "tags": ["lập trình", "giải thuật", "nền tảng"],
+    "source": "Demo curriculum for Lab 3"
+  },
+  {
+    "code": "CS202",
+    "name": "Lập trình hướng đối tượng",
+    "credits": 3,
+    "category": "Computer Science",
+    "type": "elective",
+    "prerequisites": ["CS101"],
+    "tags": ["lập trình", "java", "phần mềm"],
+    "source": "Demo curriculum for Lab 3"
+  },
+  {
+    "code": "DS201",
+    "name": "Phân tích dữ liệu nhập môn",
+    "credits": 3,
+    "category": "Data Science",
+    "type": "elective",
+    "prerequisites": ["CS101"],
+    "tags": ["dữ liệu", "python", "AI"],
+    "source": "Demo curriculum for Lab 3"
+  },
+  {
+    "code": "CS301",
+    "name": "Nhập môn Trí tuệ nhân tạo",
+    "credits": 3,
+    "category": "Computer Science",
+    "type": "elective",
+    "prerequisites": ["CS102", "CS201"],
+    "tags": ["AI", "machine learning", "python"],
+    "source": "Demo curriculum for Lab 3"
+  },
+  {
+    "code": "BUS101",
+    "name": "Tư duy thiết kế",
+    "credits": 2,
+    "category": "General Education",
+    "type": "elective",
+    "prerequisites": [],
+    "tags": ["sáng tạo", "khởi nghiệp", "dự án"],
+    "source": "Demo curriculum for Lab 3"
+  }
+]

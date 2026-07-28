@@ -1,0 +1,13 @@
+flowchart TD
+    U["Câu hỏi của sinh viên"] --> D{"Cần dữ liệu học vụ cụ thể?"}
+    D -->|"Không"| C["Chatbot baseline\nGiải thích chung, không gọi tool"]
+    D -->|"Có"| A["ReAct Agent"]
+    A --> P["Đọc hồ sơ demo\nget_student_profile"]
+    P --> T["Gọi MIT Learn Course API\nplatform=ocw"]
+    T --> R["search_courses hoặc recommend_courses"]
+    R --> O["Observation: title, topics, URL"]
+    O --> V{"Dữ liệu hợp lệ và đủ?"}
+    V -->|"Có"| F["Final Answer\nNhắc mở URL MIT OCW"]
+    V -->|"Không"| G["Fallback lịch sự"]
+    A --> L{"Đủ 3 vòng lặp?"}
+    L -->|"Có"| G
